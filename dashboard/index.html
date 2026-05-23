@@ -1,0 +1,743 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>智能环境监测控制系统</title>
+  <link rel="preconnect" href="https://unpkg.com" />
+  <link rel="dns-prefetch" href="https://unpkg.com" />
+  <style>
+    :root {
+      --primary: #165DFF;
+      --success: #00B42A;
+      --warning: #FF7D00;
+      --danger: #F53F3F;
+      --info: #86909C;
+      --dark: #1D2129;
+      --light: #F2F3F5;
+      --card-bg: #FFFFFF;
+      --border-color: #E5E6EB;
+      --text-primary: #1D2129;
+      --text-secondary: #4E5969;
+      --text-muted: #86909C;
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+      --radius: 12px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Noto Sans SC", "Microsoft YaHei", Arial;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      height: 100%;
+      font-family: var(--sans);
+      background-color: #F7F8FA;
+      color: var(--text-primary);
+    }
+
+    .container {
+      max-width: 1300px;
+      margin: 0 auto;
+      padding: 24px 16px;
+    }
+
+    /* 头部样式 */
+    .header {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .header-title {
+      font-size: 22px;
+      font-weight: 600;
+      color: var(--dark);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .header-title::before {
+      content: "";
+      width: 4px;
+      height: 24px;
+      background: var(--primary);
+      border-radius: 2px;
+    }
+
+    .status-bar {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .status-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      background: var(--light);
+      border-radius: 20px;
+      font-size: 13px;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--text-muted);
+    }
+
+    .status-dot.success {
+      background: var(--success);
+    }
+
+    .status-dot.danger {
+      background: var(--danger);
+    }
+
+    /* 控制面板 */
+    .control-panel {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .panel-title {
+      font-size: 16px;
+      font-weight: 500;
+      margin-bottom: 16px;
+      color: var(--text-primary);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 16px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-label {
+      font-size: 13px;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .form-input {
+      padding: 10px 12px;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      font-size: 14px;
+      transition: all 0.2s;
+    }
+
+    .form-input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(22, 93, 255, 0.1);
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .btn {
+      padding: 10px 16px;
+      border-radius: 8px;
+      border: none;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: #0E42D2;
+    }
+
+    .btn-default {
+      background: var(--light);
+      color: var(--text-secondary);
+    }
+
+    .btn-default:hover {
+      background: #E5E6EB;
+    }
+
+    /* 数据卡片 */
+    .dashboard {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      transition: transform 0.2s;
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .card-name {
+      font-size: 14px;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .card-badge {
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 500;
+      background: var(--light);
+      color: var(--text-secondary);
+    }
+
+    .badge-success {
+      background: rgba(0, 180, 42, 0.1);
+      color: var(--success);
+    }
+
+    .badge-wait {
+      background: rgba(134, 144, 156, 0.1);
+      color: var(--text-muted);
+    }
+
+    .card-value {
+      font-size: 36px;
+      font-weight: 700;
+      color: var(--dark);
+      margin-bottom: 8px;
+    }
+
+    .card-value.primary {
+      color: var(--primary);
+    }
+
+    .card-desc {
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+
+    /* 数据日志卡片 */
+    .card-full {
+      grid-column: 1 / -1;
+    }
+
+    .log-content {
+      padding: 16px;
+      background: #F7F8FA;
+      border-radius: 8px;
+      min-height: 80px;
+      font-family: var(--mono);
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    /* 控制按钮区域 */
+    .control-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    @media (min-width: 768px) {
+      .control-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .control-btn {
+      padding: 14px 10px;
+      border-radius: 8px;
+      border: none;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .control-btn.on {
+      background: rgba(0, 180, 42, 0.1);
+      color: var(--success);
+    }
+
+    .control-btn.on:hover {
+      background: rgba(0, 180, 42, 0.15);
+    }
+
+    .control-btn.off {
+      background: rgba(245, 63, 63, 0.1);
+      color: var(--danger);
+    }
+
+    .control-btn.off:hover {
+      background: rgba(245, 63, 63, 0.15);
+    }
+
+    .control-btn.action {
+      background: rgba(22, 93, 255, 0.1);
+      color: var(--primary);
+    }
+
+    .control-btn.action:hover {
+      background: rgba(22, 93, 255, 0.15);
+    }
+
+    /* 底部 */
+    .footer {
+      text-align: center;
+      padding: 16px;
+      font-size: 12px;
+      color: var(--text-muted);
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+  </style>
+  <script src="https://unpkg.com/mqtt@5.10.4/dist/mqtt.min.js"></script>
+</head>
+
+<body>
+  <div class="container">
+    <!-- 头部 -->
+    <div class="header">
+      <div class="header-title">智能环境监测控制系统</div>
+      <div class="status-bar">
+        <div class="status-item">
+          <span id="connDot" class="status-dot"></span>
+          <span id="connText">未连接</span>
+        </div>
+        <div class="status-item" id="topicChip">topic911/status</div>
+        <div class="status-item" id="clientChip"></div>
+      </div>
+    </div>
+
+    <!-- 连接控制面板 -->
+    <div class="control-panel">
+      <div class="panel-title">MQTT 连接配置</div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">Broker 地址</label>
+          <input type="text" class="form-input" id="brokerUrl" value="wss://broker.emqx.io:8084/mqtt">
+        </div>
+        <div class="form-group">
+          <label class="form-label">订阅主题</label>
+          <input type="text" class="form-input" id="topic" value="topic911/status">
+        </div>
+        <div class="form-group">
+          <label class="form-label">命令主题</label>
+          <input type="text" class="form-input" id="cmdTopic" value="topic911/cmd">
+        </div>
+        <div class="form-group">
+          <label class="form-label">客户端ID</label>
+          <input type="text" class="form-input" id="clientId">
+        </div>
+        <div class="form-group">
+          <label class="form-label">连接操作</label>
+          <div class="btn-group">
+            <button class="btn btn-primary" id="btnConnect">连接服务器</button>
+            <button class="btn btn-default" id="btnDisconnect">断开连接</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 数据仪表盘 -->
+    <div class="dashboard">
+      <!-- 时间 -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-name">设备时间</div>
+          <div class="card-badge" id="timeBadge">等待数据</div>
+        </div>
+        <div class="card-value primary" id="timeValue">--:--:--</div>
+        <div class="card-desc" id="dateValue">----/--/--</div>
+      </div>
+
+      <!-- 温湿度 -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-name">温湿度数据</div>
+          <div class="card-badge" id="dhtBadge">等待数据</div>
+        </div>
+        <div class="card-value" id="tempValue">-- °C</div>
+        <div class="card-desc" id="humiValue">湿度：-- %RH</div>
+      </div>
+
+      <!-- 光照 -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-name">光照强度</div>
+          <div class="card-badge" id="lightBadge">等待数据</div>
+        </div>
+        <div class="card-value" id="lightValue">-- %</div>
+        <div class="card-desc" id="lightLevel">等级：--</div>
+      </div>
+
+      <!-- 数据流 -->
+      <div class="card card-full">
+        <div class="card-header">
+          <div class="card-name">实时数据流</div>
+          <div class="card-badge" id="lastBadge">--</div>
+        </div>
+        <div class="log-content" id="lastLine">等待消息...</div>
+      </div>
+
+      <!-- 灯光控制 -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-name">灯光远程控制</div>
+          <div class="card-badge" id="cmdBadge">topic911/cmd</div>
+        </div>
+        <div class="control-grid">
+          <button class="control-btn on" id="btnLed1On">LED1 开启</button>
+          <button class="control-btn off" id="btnLed1Off">LED1 关闭</button>
+          <button class="control-btn on" id="btnLed2On">LED2 开启</button>
+          <button class="control-btn off" id="btnLed2Off">LED2 关闭</button>
+          <button class="control-btn action" id="btnAllOn">全部开启</button>
+          <button class="control-btn action" id="btnAllOff">全部关闭</button>
+          <button class="control-btn action" id="btnStatus">获取状态</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 底部 -->
+    <div class="footer">
+      <div>实时监控面板 | 数据自动刷新</div>
+      <div style="margin-top:8px" id="localClock"></div>
+    </div>
+  </div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+
+    const state = {
+      connected: false,
+      topic: "topic911/status",
+      cmdTopic: "topic911/cmd",
+      timeText: null,
+      dateText: null,
+      deviceTimeBaseMs: null,
+      deviceTimeAtBaseMs: null,
+      temp: null,
+      humi: null,
+      light: null,
+      lightLevel: null,
+      lastLine: null,
+      lastAt: null,
+      dhtReady: null,
+    };
+
+    let client = null;
+
+    function fmt2(n) {
+      return String(n).padStart(2, "0");
+    }
+
+    function computeLightLevel(light) {
+      if (light == null) return null;
+      if (light < 30) return "黑暗";
+      if (light < 70) return "正常";
+      return "明亮";
+    }
+
+    function setConn(isConnected, text) {
+      state.connected = isConnected;
+      const dot = $("connDot");
+      const label = $("connText");
+      
+      dot.className = "status-dot";
+      if (isConnected) {
+        dot.classList.add("success");
+      } else if (text && text.includes("失败")) {
+        dot.classList.add("danger");
+      }
+      
+      label.textContent = text || (isConnected ? "已连接" : "未连接");
+    }
+
+    function setBadge(id, ok, text) {
+      const el = $(id);
+      el.textContent = text;
+      el.className = "card-badge";
+      if (ok) {
+        el.classList.add("badge-success");
+      } else {
+        el.classList.add("badge-wait");
+      }
+    }
+
+    function render() {
+      $("topicChip").textContent = state.topic || "";
+      $("cmdBadge").textContent = state.cmdTopic || "topic911/cmd";
+      $("timeValue").textContent = state.timeText || "--:--:--";
+      $("dateValue").textContent = state.dateText || "----/--/--";
+
+      if (state.timeText) setBadge("timeBadge", true, "正常");
+      else setBadge("timeBadge", false, "等待数据");
+
+      if (state.temp != null) {
+        $("tempValue").textContent = `${state.temp} °C`;
+      } else {
+        $("tempValue").textContent = `-- °C`;
+      }
+
+      if (state.humi != null) {
+        $("humiValue").textContent = `湿度：${state.humi} %RH`;
+      } else {
+        $("humiValue").textContent = `湿度：-- %RH`;
+      }
+
+      if (state.temp != null || state.humi != null) 
+        setBadge("dhtBadge", state.dhtReady !== false, state.dhtReady === false ? "异常" : "正常");
+      else 
+        setBadge("dhtBadge", false, "等待数据");
+
+      if (state.light != null) {
+        $("lightValue").textContent = `${state.light} %`;
+        $("lightLevel").textContent = `等级：${state.lightLevel || computeLightLevel(state.light) || "--"}`;
+        setBadge("lightBadge", true, "正常");
+      } else {
+        $("lightValue").textContent = `-- %`;
+        $("lightLevel").textContent = `等级：--`;
+        setBadge("lightBadge", false, "等待数据");
+      }
+
+      $("lastLine").textContent = state.lastLine || "等待消息...";
+      if (state.lastAt) {
+        const dt = new Date(state.lastAt);
+        $("lastBadge").textContent = `${fmt2(dt.getHours())}:${fmt2(dt.getMinutes())}:${fmt2(dt.getSeconds())}`;
+      } else {
+        $("lastBadge").textContent = "--";
+      }
+    }
+
+    function parseKeyValues(text) {
+      const out = {};
+      const parts = text.split(",");
+      for (const p of parts) {
+        const idx = p.indexOf("=");
+        if (idx <= 0) continue;
+        const key = p.slice(0, idx).trim();
+        const val = p.slice(idx + 1).trim();
+        out[key] = val;
+      }
+      return out;
+    }
+
+    function setDeviceTimeFromParts(y, mo, d, hh, mm, ss) {
+      const iso = `${y}-${mo}-${d}T${hh}:${mm}:${ss}+08:00`;
+      const dt = new Date(iso);
+      if (Number.isNaN(dt.getTime())) return;
+      state.deviceTimeAtBaseMs = dt.getTime();
+      state.deviceTimeBaseMs = Date.now();
+      state.dateText = `${y}/${mo}/${d}`;
+      state.timeText = `${hh}:${mm}:${ss}`;
+    }
+
+    function ingest(line) {
+      if (!line) return;
+      const text = String(line).trim();
+      state.lastLine = text;
+      state.lastAt = Date.now();
+
+      if (text.startsWith("STATUS:")) {
+        const kv = parseKeyValues(text.slice("STATUS:".length));
+        if (kv.TIME) {
+          const m = kv.TIME.match(/^(\d{4})-(\d{2})-(\d{2})\s+(\d{2}):(\d{2}):(\d{2})$/);
+          if (m) {
+            setDeviceTimeFromParts(m[1], m[2], m[3], m[4], m[5], m[6]);
+          }
+        }
+        if (kv.TEMP) state.temp = parseInt(kv.TEMP, 10);
+        if (kv.HUMI) state.humi = parseInt(kv.HUMI, 10);
+        if (kv.LIGHT) state.light = parseInt(kv.LIGHT, 10);
+        if (kv.DHT11) state.dhtReady = kv.DHT11 !== "ERROR";
+        if (state.light != null) state.lightLevel = computeLightLevel(state.light);
+        render();
+        return;
+      }
+
+      if (text.startsWith("TIME=")) {
+        const m = text.slice(5).match(/^(\d{4})-(\d{2})-(\d{2})\s+(\d{2}):(\d{2}):(\d{2})$/);
+        if (m) {
+          setDeviceTimeFromParts(m[1], m[2], m[3], m[4], m[5], m[6]);
+          render();
+          return;
+        }
+      }
+
+      if (text.startsWith("TEMP=")) {
+        const m = text.match(/TEMP=(\d+),HUMI=(\d+)/);
+        if (m) {
+          state.temp = parseInt(m[1], 10);
+          state.humi = parseInt(m[2], 10);
+          render();
+          return;
+        }
+      }
+
+      if (text.startsWith("Light:")) {
+        const m = text.match(/Light:\s*(\d+)\s*%/);
+        if (m) {
+          state.light = parseInt(m[1], 10);
+          state.lightLevel = computeLightLevel(state.light);
+          render();
+          return;
+        }
+      }
+
+      if (text.startsWith("DHT11")) {
+        state.dhtReady = text.includes("OK") || text.includes("READY");
+        render();
+        return;
+      }
+
+      render();
+    }
+
+    function connect() {
+      const url = $("brokerUrl").value.trim();
+      const topic = $("topic").value.trim();
+      const cmdTopic = $("cmdTopic").value.trim();
+      const clientId = $("clientId").value.trim();
+      if (!url || !topic || !clientId) {
+        setConn(false, "参数未填完整");
+        return;
+      }
+      state.topic = topic;
+      state.cmdTopic = cmdTopic || "topic911/cmd";
+      $("topicChip").textContent = topic;
+      $("clientChip").textContent = clientId;
+
+      if (client) {
+        try { client.end(true); } catch {}
+        client = null;
+      }
+
+      setConn(false, "连接中...");
+      client = window.mqtt.connect(url, {
+        clientId, clean: true, reconnectPeriod: 1500, connectTimeout: 8000, keepalive: 45,
+      });
+
+      client.on("connect", () => {
+        setConn(true, "已连接");
+        client.subscribe(topic, { qos: 0 }, (err) => {
+          if (err) setConn(false, "订阅失败");
+        });
+      });
+
+      client.on("reconnect", () => setConn(false, "重连中..."));
+      client.on("close", () => setConn(false, "连接已关闭"));
+      client.on("offline", () => setConn(false, "离线"));
+      client.on("error", () => setConn(false, "连接失败"));
+      client.on("message", (t, payload) => {
+        if (t !== topic) return;
+        const msg = payload ? payload.toString("utf-8") : "";
+        ingest(msg);
+      });
+    }
+
+    function publishCmd(cmd) {
+      if (!client || !state.connected) {
+        setConn(false, "未连接");
+        return;
+      }
+      const topic = state.cmdTopic || "topic911/cmd";
+      client.publish(topic, cmd, { qos: 1, retain: false });
+    }
+
+    function disconnect() {
+      if (!client) return;
+      try { client.end(true); } catch {}
+      client = null;
+      setConn(false, "已断开");
+    }
+
+    function boot() {
+      const rand = Math.random().toString(16).slice(2, 8);
+      const cid = `group08_web_${rand}`;
+      $("clientId").value = cid;
+      $("clientChip").textContent = cid;
+
+      $("btnConnect").addEventListener("click", connect);
+      $("btnDisconnect").addEventListener("click", disconnect);
+
+      $("btnLed1On").addEventListener("click", () => publishCmd("LED1=ON"));
+      $("btnLed1Off").addEventListener("click", () => publishCmd("LED1=OFF"));
+      $("btnLed2On").addEventListener("click", () => publishCmd("LED2=ON"));
+      $("btnLed2Off").addEventListener("click", () => publishCmd("LED2=OFF"));
+      $("btnAllOn").addEventListener("click", () => publishCmd("ALL=ON"));
+      $("btnAllOff").addEventListener("click", () => publishCmd("ALL=OFF"));
+      $("btnStatus").addEventListener("click", () => publishCmd("STATUS?"));
+
+      setInterval(() => {
+        const now = new Date();
+        $("localClock").textContent = `本机时间：${now.getFullYear()}-${fmt2(now.getMonth() + 1)}-${fmt2(now.getDate())} ${fmt2(now.getHours())}:${fmt2(now.getMinutes())}:${fmt2(now.getSeconds())}`;
+      }, 200);
+
+      setInterval(() => {
+        if (state.deviceTimeAtBaseMs == null || state.deviceTimeBaseMs == null) return;
+        const dt = new Date(state.deviceTimeAtBaseMs + (Date.now() - state.deviceTimeBaseMs));
+        const y = dt.getFullYear();
+        const mo = fmt2(dt.getMonth() + 1);
+        const d = fmt2(dt.getDate());
+        const hh = fmt2(dt.getHours());
+        const mm = fmt2(dt.getMinutes());
+        const ss = fmt2(dt.getSeconds());
+        state.dateText = `${y}/${mo}/${d}`;
+        state.timeText = `${hh}:${mm}:${ss}`;
+        render();
+      }, 250);
+
+      render();
+    }
+
+    boot();
+  </script>
+</body>
+</html>
